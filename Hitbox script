@@ -1,0 +1,151 @@
+--[[
+    ╔════════════════════════════════════════════════╗
+    ║      تطوير: فينكس | كايدو | الأيقوني أحمد       ║
+    ║         تحديث الألوان والواجهة المتغيرة         ║
+    ╚════════════════════════════════════════════════╝
+]]--
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+local TweenService = game:GetService("TweenService")
+
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+ScreenGui.Name = "FinnaColorUpdate"
+
+local MainFrame = Instance.new("Frame", ScreenGui)
+local MainCorner = Instance.new("UICorner", MainFrame)
+MainFrame.Size = UDim2.new(0, 180, 0, 180) -- كبرنا الحجم للقائمة
+MainFrame.Position = UDim2.new(0.5, -90, 0.5, -90)
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.ClipsDescendants = true
+MainCorner.CornerRadius = UDim.new(0, 12)
+
+-- زر التصغير
+local MinBtn = Instance.new("TextButton", MainFrame)
+MinBtn.Size = UDim2.new(1, 0, 0, 25)
+MinBtn.Text = "▼ تحديث V6.0 - الألوان ▲"
+MinBtn.BackgroundColor3 = Color3.fromRGB(60, 0, 0)
+MinBtn.TextColor3 = Color3.new(1, 1, 1)
+MinBtn.Font = Enum.Font.GothamBold
+MinBtn.TextSize = 12
+Instance.new("UICorner", MinBtn).CornerRadius = UDim.new(0, 12)
+
+local Content = Instance.new("Frame", MainFrame)
+Content.Size = UDim2.new(1, 0, 1, -25)
+Content.Position = UDim2.new(0, 0, 0, 25)
+Content.BackgroundTransparency = 1
+
+-- إدخال الحجم
+local SizeInput = Instance.new("TextBox", Content)
+SizeInput.Size = UDim2.new(0, 160, 0, 25)
+SizeInput.Position = UDim2.new(0, 10, 0, 5)
+SizeInput.Text = "10"
+SizeInput.PlaceholderText = "الحجم..."
+SizeInput.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+SizeInput.TextColor3 = Color3.new(1, 1, 1)
+Instance.new("UICorner", SizeInput)
+
+-- زر التفعيل
+local ToggleBtn = Instance.new("TextButton", Content)
+ToggleBtn.Size = UDim2.new(0, 160, 0, 30)
+ToggleBtn.Position = UDim2.new(0, 10, 0, 35)
+ToggleBtn.Text = "تفعيل الهيتبوكس"
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(0, 80, 0)
+ToggleBtn.TextColor3 = Color3.new(1, 1, 1)
+ToggleBtn.Font = Enum.Font.GothamBold
+Instance.new("UICorner", ToggleBtn)
+
+-- نظام اختيار الألوان
+local ColorLabel = Instance.new("TextLabel", Content)
+ColorLabel.Size = UDim2.new(1, 0, 0, 20)
+ColorLabel.Position = UDim2.new(0, 0, 0, 70)
+ColorLabel.Text = "اختر اللون:"
+ColorLabel.TextColor3 = Color3.new(1, 1, 1)
+ColorLabel.BackgroundTransparency = 1
+
+local ColorBox = Instance.new("TextBox", Content)
+ColorBox.Size = UDim2.new(0, 160, 0, 25)
+ColorBox.Position = UDim2.new(0, 10, 0, 90)
+ColorBox.Text = "أحمر"
+ColorBox.PlaceholderText = "أحمر، أزرق، أخضر..."
+ColorBox.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+ColorBox.TextColor3 = Color3.new(1, 1, 1)
+Instance.new("UICorner", ColorBox)
+
+local DevCredit = Instance.new("TextLabel", Content)
+DevCredit.Size = UDim2.new(1, 0, 0, 20)
+DevCredit.Position = UDim2.new(0, 0, 1, -20)
+DevCredit.Text = "فينكس | كايدو | الأيقوني أحمد"
+DevCredit.TextColor3 = Color3.fromRGB(200, 200, 200)
+DevCredit.BackgroundTransparency = 1
+DevCredit.TextSize = 10
+
+---------------------------------------------------------
+-- منطق الألوان المتغير
+---------------------------------------------------------
+local SelectedColor = Color3.fromRGB(255, 0, 0)
+local SelectedTransparency = 0.7
+local IsDisabled = true
+
+local ColorsMap = {
+    ["أحمر"] = Color3.fromRGB(255, 0, 0),
+    ["أزرق"] = Color3.fromRGB(0, 0, 255),
+    ["أخضر"] = Color3.fromRGB(0, 255, 0),
+    ["أسود"] = Color3.fromRGB(0, 0, 0),
+    ["أصفر"] = Color3.fromRGB(255, 255, 0),
+    ["شفاف"] = "TRANSPARENT"
+}
+
+local function UpdateUITheme(color)
+    if color == "TRANSPARENT" then color = Color3.fromRGB(200, 200, 200) end
+    TweenService:Create(MainFrame, TweenInfo.new(0.5), {BackgroundColor3 = color}):Play()
+    MinBtn.BackgroundColor3 = color:lerp(Color3.new(0,0,0), 0.2)
+end
+
+ColorBox.FocusLost:Connect(function()
+    local text = ColorBox.Text
+    if ColorsMap[text] then
+        if ColorsMap[text] == "TRANSPARENT" then
+            SelectedTransparency = 1
+            UpdateUITheme("TRANSPARENT")
+        else
+            SelectedColor = ColorsMap[text]
+            SelectedTransparency = 0.7
+            UpdateUITheme(SelectedColor)
+        end
+    else
+        ColorBox.Text = "غير موجود!"
+        task.wait(1)
+        ColorBox.Text = "أحمر"
+    end
+end)
+
+ToggleBtn.MouseButton1Click:Connect(function()
+    IsDisabled = not IsDisabled
+    ToggleBtn.Text = IsDisabled and "تفعيل الهيتبوكس" or "إيقاف الهيتبوكس"
+end)
+
+MinBtn.MouseButton1Click:Connect(function()
+    local isMin = MainFrame.Size.Y.Offset < 30
+    local targetY = isMin and 180 or 25
+    Content.Visible = isMin
+    TweenService:Create(MainFrame, TweenInfo.new(0.3), {Size = UDim2.new(0, 180, 0, targetY)}):Play()
+end)
+
+RunService.RenderStepped:Connect(function()
+    if not IsDisabled then
+        for _, p in pairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                local hrp = p.Character.HumanoidRootPart
+                hrp.Size = Vector3.new(tonumber(SizeInput.Text) or 10, tonumber(SizeInput.Text) or 10, tonumber(SizeInput.Text) or 10)
+                hrp.Transparency = SelectedTransparency
+                hrp.Color = SelectedColor
+                hrp.Material = Enum.Material.Neon
+                hrp.CanCollide = false
+            end
+        end
+    end
+end)
